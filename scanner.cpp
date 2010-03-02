@@ -481,7 +481,7 @@ const string &Scanner::Unescape(string &str)
 	for(unsigned int i = 0;escapeCharacters[i] != 0;i++)
 	{
 		string sequence = string("\\").append(1, escapeCharacters[i]);
-		for(size_t p = 0;p < str.length() && (p = str.find_first_of(sequence, p)) != string::npos;p++)
+		for(size_t p = 0;p < str.length() && (p = str.find(sequence, p)) != string::npos;p++)
 		{
 			str.replace(str.find_first_of(sequence, p), 2, 1, escapeCharacters[i]);
 		}

@@ -84,7 +84,7 @@ int main(int argc, char* argv[])
 {
 	if(argc <= 1)
 	{
-		cout << "Universal Strife Dialog Compiler                                    Version 1.0\n"
+		cout << "Universal Strife Dialog Compiler                                    Version 1.1\n"
 		     << "Copyright 2010 \"Blzut3\"\nDistributed under the terms of the GPL v2\n"
 		     << "_______________________________________________________________________________\n\n"
 		     << "Usage: usdc [options] infile [-o outfile]\n"
@@ -136,6 +136,7 @@ int main(int argc, char* argv[])
 		input.seekg(0, ios_base::end);
 		int size = input.tellg();
 		char *buffer = new char[size];
+		memset(buffer, 0, size);
 		input.seekg(0, ios_base::beg);
 		input.read(buffer, size);
 		if(input.fail() && !input.eof())

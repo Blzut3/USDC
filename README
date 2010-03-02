@@ -1,10 +1,11 @@
 Universal Strife Dialog Compiler Readme
-Last updated for version 1.0
+Last updated for version 1.1
 
 This program compiles scripts in a format agreed upon by multiple parties known
-as Universal Strife Dialog Format.  There are a few minor deviations from the 
-USDF spec done for simplicity.  Below is the outline from the USDF 1.2 spec 
-adjusted for this program.
+as Universal Strife Dialog Format.  Some USDF parameters are not supported due 
+to format limitations, but if provided they will be safely ignored by the 
+compiler (with just a warning printed).  Below is the outline from the USDF 1.2 
+spec adjusted for this program.
 
 conversation // Starts a dialog.
 {
@@ -54,7 +55,9 @@ conversation // Starts a dialog.
             nomessage       = <string>;  // Text to add to console when choice
                                          // is denied.
 
-            log             = <integer>; // LOG entry to use on success.
+            log             = <string>;  // LOG entry to use on success.
+                                         // For the purposes of this program
+                                         // you must use "LOGXXXXX".
             giveitem        = <integer>; // Gives the specified item upon
                                          // success.
 
@@ -66,13 +69,19 @@ conversation // Starts a dialog.
     }
 }
 
-If any port develop support for USDF natively then the scripts designed for 
-this program should be compatible with little effort.  If I'm not mistaken it 
-should just be a matter of making log a string which looks like "LOG01234".
-
 This compiler supports compiling to the old teaser dialog format, however the 
 use of this format is not recommended and is more limited.  A voicenumber 
 property is provided for this format, but should not be used otherwise.
+
+In addition to be warning free (and thus USDF compliant) you must start your 
+script with the following:
+
+namespace = "Strife";
+include = "SCRIPT00";
+
+If you are building a new SCRIPT00 it's best you leave out the include line and
+ingnore the warning, however it doesn't actually affect the compiler (besides 
+removing the warning).
 
 - Blzut3
 

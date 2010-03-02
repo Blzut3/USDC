@@ -23,6 +23,7 @@
 
 #include <cstring>
 #include <cmath>
+#include <cstdlib>
 #include <iostream>
 #include <list>
 using namespace std;
@@ -172,10 +173,16 @@ bool ParseChoice(Scanner &sc, Response &response)
 			}
 			else if(sc.str.compare("log") == 0)
 			{
-				if(GetKey(sc, TK_IntConst))
+				if(GetKey(sc, TK_StringConst))
 				{
-					response.log = sc.number;
-					sc.MustGetToken(';');
+					if(sc.str.length() < 4 || strncmp(sc.str.c_str(), "LOG", 3) != 0)
+						Warning("%d:%d:Log must be in the format of LOG# to compile, ignoring.\n", sc.GetLine(), sc.GetLinePos());
+					else
+					{
+						int num = atoi(sc.str.c_str() + 3);
+						response.log = num;
+						sc.MustGetToken(';');
+					}
 				}
 			}
 			else if(sc.str.compare("giveitem") == 0)
@@ -435,6 +442,8 @@ void Compile(const char* buffer, int size, std::ostream &out, bool oldformat)
 
 	list<Speech> script;
 
+	bool firstProperty = true;
+	bool script00Included = false;
 	while(sc.TokensLeft())
 	{
 		sc.MustGetToken(TK_Identifier);
@@ -442,11 +451,38 @@ void Compile(const char* buffer, int size, std::ostream &out, bool oldformat)
 		{
 			ParseConversation(sc, script, oldformat);
 		}
+		else if(sc.str.compare("namespace") == 0)
+		{
+			if(!(GetKey(sc, TK_StringConst) && sc.str.compare("Strife") == 0))
+				Warning("%d:%d:This compiler only understands the \"Strife\" namespace.", sc.GetLine(), sc.GetLinePos());
+			if(!firstProperty)
+				Warning("%d:%d:USDF spec requires that namespace be declared first and should only be declared once.", sc.GetLine(), sc.GetLinePos());
+			firstProperty = false;
+			sc.MustGetToken(';');
+		}
+		else if(sc.str.compare("include") == 0)
+		{
+			if(GetKey(sc, TK_StringConst))
+			{
+				if(sc.str.compare("SCRIPT00") == 0)
+					script00Included = true;
+			}
+			sc.MustGetToken(';');
+		}
 		else
 		{
 			IgnoreKey(sc);
 		}
+
+		if(firstProperty) // namespace sets firstProperty to false in order to allow us to simplify this warning.
+		{
+			Warning("USDF spec requires that `namespace = \"Strife\";` be the first command in a USDF document.");
+			firstProperty = false;
+		}
 	}
+
+	if(!script00Included)
+		Warning("\"SCRIPT00\" not included explicitly.  Ignore this warning if compiling SCRIPT00.");
 
 	for(list<Speech>::iterator iter = script.begin();iter != script.end();iter++)
 	{
@@ -457,8 +493,11 @@ void Compile(const char* buffer, int size, std::ostream &out, bool oldformat)
 void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 {
 	bool sourceIsOld = false;
-	if(size % 1488 == 0)
+	if(size % 1488 == 0 && size % 1516 != 0)
+	{
+		Warning("Decompiling teaser scripts will result in non-standard USDF.");
 		sourceIsOld = true;
+	}
 	else if(size % 1516 != 0)
 		Error("Compiled file unrecognizable as a Strife dialog.");
 
@@ -471,6 +510,7 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 	}
 
 	int lastID = -1;
+	out << "// Decompiled by Universal Strife Dialog Compiler.\n\nnamespace = \"Strife\";\ninclude = \"SCRIPT00\";\n\n";
 	for(list<Speech>::iterator iter=script.begin();iter != script.end();iter++)
 	{
 		Speech &speech = *iter;
@@ -529,7 +569,7 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 				if(speech.responses[i].noMessage[0] != 0)
 					out << "\t\t\tnomessage = \"" << Scanner::Escape(speech.responses[i].noMessage) << "\";\n";
 				if(speech.responses[i].log != 0)
-					out << "\t\t\tlog = " << speech.responses[i].log << ";\n";
+					out << "\t\t\tlog = \"LOG" << speech.responses[i].log << "\";\n";
 				if(speech.responses[i].giveID != 0)
 					out << "\t\t\tgiveitem = " << speech.responses[i].giveID << ";\n";
 				if(speech.responses[i].link != 0)
