@@ -1,31 +1,34 @@
-//------------------------------------------------------------------------------
-// main.cpp
-//------------------------------------------------------------------------------
+// Copyright (c) 2010, Braden "Blzut3" Obrzut <admin@maniacsvault.net>
+// All rights reserved.
 //
-// This program is free software; you can redistribute it and/or
-// modify it under the terms of the GNU General Public License
-// as published by the Free Software Foundation; either version 2
-// of the License, or (at your option) any later version.
+// Redistribution and use in source and binary forms, with or without
+// modification, are permitted provided that the following conditions are met:
+//    * Redistributions of source code must retain the above copyright
+//      notice, this list of conditions and the following disclaimer.
+//    * Redistributions in binary form must reproduce the above copyright
+//      notice, this list of conditions and the following disclaimer in the
+//      documentation and/or other materials provided with the distribution.
+//    * Neither the name of the <organization> nor the
+//      names of its contributors may be used to endorse or promote products
+//      derived from this software without specific prior written permission.
 //
-// This program is distributed in the hope that it will be useful,
-// but WITHOUT ANY WARRANTY; without even the implied warranty of
-// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
-// GNU General Public License for more details.
-//
-// You should have received a copy of the GNU General Public License
-// along with this program; if not, write to the Free Software
-// Foundation, Inc., 51 Franklin Street, Fifth Floor, Boston, MA
-// 02110-1301, USA.
-//
-//------------------------------------------------------------------------------
-// Copyright (C) 2010 "Blzut3" <admin@maniacsvault.net>
-//------------------------------------------------------------------------------
+// THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+// AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+// IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+// ARE DISCLAIMED. IN NO EVENT SHALL <COPYRIGHT HOLDER> BE LIABLE FOR ANY
+// DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR CONSEQUENTIAL DAMAGES
+// (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF SUBSTITUTE GOODS OR SERVICES;
+// LOSS OF USE, DATA, OR PROFITS; OR BUSINESS INTERRUPTION) HOWEVER CAUSED AND
+// ON ANY THEORY OF LIABILITY, WHETHER IN CONTRACT, STRICT LIABILITY, OR TORT
+// (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN ANY WAY OUT OF THE USE OF
+// THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
 
 #include <iostream>
 #include <fstream>
 #include <cstring>
 #include <cstdlib>
 #include <cstdarg>
+#include <string>
 
 #include "compile.h"
 
@@ -80,24 +83,32 @@ void Warning(const char* message, ...)
 #endif
 }
 
+const char* GenerateOutfileFromInfile(const string infile)
+{
+	// Look for an extension and replace with or add .o
+	char* ret = new char[infile.length()+3];
+	sprintf(ret, "%s.o", infile.substr(0, infile.find_last_of('.')).c_str());
+	return ret;
+}
+
 int main(int argc, char* argv[])
 {
 	if(argc <= 1)
 	{
-		cout << "Universal Strife Dialog Compiler                                    Version 1.1\n"
+		cout << "Universal Strife Dialog Compiler                                    Version 1.2\n"
 		     << "Copyright 2010 \"Blzut3\"\nDistributed under the terms of the GPL v2\n"
 		     << "_______________________________________________________________________________\n\n"
 		     << "Usage: usdc [options] infile [-o outfile]\n"
 		     << "    -c        Compile the input file. (DEFAULT)\n"
 		     << "    -t        Compile in old teaser format, not recommend.\n"
 		     << "    -d        Decompile the input file.\n"
-		     << "    -o        Output file.\n";
+		     << "    -o        Output file (use \"-\" for stdout).\n";
 	}
 	else
 	{
 		Mode mode = MODE_COMPILE;
-		char* outfile = NULL;
-		char* infile = NULL;
+		const char* outfile = NULL;
+		const char* infile = NULL;
 		for(int i = 1;i < argc;i++)
 		{
 			if(argv[i][0] == '-' && strlen(argv[i]) == 2)
@@ -119,6 +130,7 @@ int main(int argc, char* argv[])
 							i++;
 							outfile = argv[i];
 						}
+						break;
 					default:
 						break;
 				}
@@ -128,9 +140,11 @@ int main(int argc, char* argv[])
 		}
 		if(infile == NULL)
 			Error("No input file!");
+		if(outfile == NULL)
+			outfile = GenerateOutfileFromInfile(infile);
 
 		// Read in the file
-		fstream input(infile, ios_base::in);
+		fstream input(infile, ios_base::in|ios_base::binary);
 		if(!input.is_open())
 			Error("Could not open input file!");
 		input.seekg(0, ios_base::end);
@@ -148,7 +162,7 @@ int main(int argc, char* argv[])
 
 		fstream outfileStream;
 		ostream *output = &cout;
-		if(outfile != NULL)
+		if(strcmp(outfile, "-") != 0)
 		{
 			outfileStream.open(outfile, ios_base::out | ios_base::binary | ios_base::trunc);
 			if(!outfileStream.is_open())
