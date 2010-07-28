@@ -70,6 +70,8 @@ class Scanner
 		static const std::string	Escape(const char *str);
 		static const std::string	&Unescape(std::string &str);
 
+		static const char* const	TokenNames[TK_NumSpecialTokens];
+
 		std::string		str;
 		unsigned int	number;
 		double			decimal;
@@ -96,6 +98,7 @@ class Scanner
 
 		unsigned int	line;
 		unsigned int	lineStart;
+		unsigned int	logicalPosition;
 		unsigned int	tokenLine;
 		unsigned int	tokenLinePosition;
 		unsigned int	scanPos;

@@ -33,7 +33,7 @@
 
 using namespace std;
 
-static const char* const TokenNames[TK_NumSpecialTokens] =
+const char* const Scanner::TokenNames[TK_NumSpecialTokens] =
 {
 	"Identifier",
 	"String Constant",
@@ -59,7 +59,7 @@ static void __ScannerStandardError(const char* message, ...)
 }
 void (*Scanner::error)(const char*, ...) = __ScannerStandardError;
 
-Scanner::Scanner(const char* data, int length) : line(1), lineStart(0), tokenLine(1), tokenLinePosition(0), scanPos(0), needNext(true)
+Scanner::Scanner(const char* data, int length) : line(1), lineStart(0), logicalPosition(0), tokenLine(1), tokenLinePosition(0), scanPos(0), needNext(true)
 {
 	if(length == -1)
 		length = strlen(data);
@@ -120,8 +120,9 @@ void Scanner::CheckForWhitespace()
 			if(cur == '\r' && next == '\n')
 				scanPos++;
 			IncrementLine();
+			//CheckForMeta();
 		}
-		else if(cur == '/')
+		else if(cur == '/' && comment == 0)
 		{
 			switch(next)
 			{
@@ -167,6 +168,9 @@ bool Scanner::CheckToken(char token)
 
 void Scanner::ExpandState()
 {
+	logicalPosition = scanPos;
+	CheckForWhitespace();
+
 	str = nextState.str;
 	number = nextState.number;
 	decimal = nextState.decimal;
@@ -238,17 +242,23 @@ bool Scanner::GetNextToken(bool expandState)
 	if(!needNext)
 	{
 		needNext = true;
+		if(expandState)
+			ExpandState();
 		return true;
 	}
 
 	nextState.tokenLine = line;
 	nextState.tokenLinePosition = scanPos - lineStart;
+	nextState.token = TK_NoToken;
 	if(scanPos >= length)
+	{
+		if(expandState)
+			ExpandState();
 		return false;
+	}
 
 	int start = scanPos;
 	int end = scanPos;
-	nextState.token = TK_NoToken;
 	int integerBase = 10;
 	bool floatHasDecimal = false;
 	bool floatHasExponent = false;
@@ -291,6 +301,8 @@ bool Scanner::GetNextToken(bool expandState)
 				nextState.token = TK_ShiftLeft;
 			else if(cur == '>' && next == '>')
 				nextState.token = TK_ShiftRight;
+			//else if(cur == '#' && next == '#')
+			//	nextState.token = TK_MacroConcat;
 			else if(next == '=')
 			{
 				switch(cur)
@@ -405,7 +417,7 @@ bool Scanner::GetNextToken(bool expandState)
 
 	if(end-start > 0 || stringFinished)
 	{
-		nextState.str = string(data+start, end-start);
+		nextState.str.assign(data+start, end-start);
 		if(nextState.token == TK_FloatConst)
 		{
 			nextState.decimal = atof(nextState.str.c_str());
@@ -438,10 +450,11 @@ bool Scanner::GetNextToken(bool expandState)
 		}
 		if(expandState)
 			ExpandState();
-		CheckForWhitespace();
 		return true;
 	}
-	CheckForWhitespace();
+	nextState.token = TK_NoToken;
+	if(expandState)
+		ExpandState();
 	return false;
 }
 

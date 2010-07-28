@@ -58,8 +58,11 @@ void IgnoreKey(Scanner &sc)
 	else
 	{
 		sc.MustGetToken('=');
-		sc.GetNextToken();
-		sc.MustGetToken(';');
+		do
+		{
+			sc.GetNextToken();
+		}
+		while(sc.token != ';');
 	}
 }
 
@@ -67,10 +70,27 @@ bool GetKey(Scanner &sc, char expectedToken)
 {
 	if(sc.CheckToken('='))
 	{
+		bool negate = false;
+		if(expectedToken == TK_IntConst && sc.CheckToken('-'))
+			negate = true;
+
 		if(sc.CheckToken(expectedToken))
+		{
+			if(negate)
+				sc.number *= -1;
 			return true;
+		}
+
 		sc.GetNextToken();
-		sc.MustGetToken(';');
+		if(sc.token < TK_NumSpecialTokens)
+			Warning("%d:%d:Key has bad value \"%s\", ignoring.", sc.GetLine(), sc.GetLinePos(), sc.TokenNames[sc.token]);
+		else
+			Warning("%d:%d:Key has bad value \"%c\", ignoring.", sc.GetLine(), sc.GetLinePos(), sc.token);
+		do
+		{
+			sc.GetNextToken();
+		}
+		while(sc.token != ';');
 		return false;
 	}
 	else
@@ -536,12 +556,12 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 			out << "\t\tvoiceNumber = " << speech.voiceNumber << ";\n";
 		if(speech.dialog[0] != 0)
 			out << "\t\tdialog = \"" << Scanner::Escape(speech.dialog) << "\";\n";
-		if(speech.dropID != 0)
+		if(speech.dropID >= 0)
 			out << "\t\tdrop = " << speech.dropID << ";\n";
 		int lastUsedCheck = 0;
 		for(int i = 0;i < 3;i++)
 		{
-			if(speech.checkID[i] != 0)
+			if(speech.checkID[i] >= 0)
 				lastUsedCheck = i+1;
 		}
 		for(int i = 0;i < lastUsedCheck;i++)
@@ -557,10 +577,11 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 				int lastUsedCost = 0;
 				for(int j = 0;j < 3;j++)
 				{
-					if(speech.responses[i].costID[j] != 0)
+					// Should be >=, but it seems most dialogs use 0 as none.
+					if(speech.responses[i].costID[j] > 0)
 						lastUsedCost = j+1;
 				}
-				for(int j = 0;j < 3;j++)
+				for(int j = 0;j < lastUsedCost;j++)
 				{
 					out << "\t\t\tcost\n\t\t\t{\n\t\t\t\titem = " << speech.responses[i].costID[j] << ";\n\t\t\t\tamount = " << static_cast<int> (abs(static_cast<double> (speech.responses[i].costAmount[j]))) << ";\n\t\t\t}\n";
 				}
@@ -572,7 +593,7 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 					out << "\t\t\tnomessage = \"" << Scanner::Escape(speech.responses[i].noMessage) << "\";\n";
 				if(speech.responses[i].log != 0)
 					out << "\t\t\tlog = \"LOG" << speech.responses[i].log << "\";\n";
-				if(speech.responses[i].giveID != 0)
+				if(speech.responses[i].giveID >= 0)
 					out << "\t\t\tgiveitem = " << speech.responses[i].giveID << ";\n";
 				if(speech.responses[i].link != 0)
 					out << "\t\t\tnextpage = " << static_cast<int> (abs(static_cast<double> (speech.responses[i].link))) << ";\n\t\t\tclosedialog = " << (speech.responses[i].link >= 0 ? "true" : "false" ) << ";\n";
