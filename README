@@ -1,5 +1,5 @@
 Universal Strife Dialog Compiler Readme
-Last updated for version 1.1
+Last updated for version 1.4
 
 This program compiles scripts in a format agreed upon by multiple parties known
 as Universal Strife Dialog Format.  Some USDF parameters are not supported due 
@@ -20,16 +20,19 @@ conversation // Starts a dialog.
         dialog = <string>;  // Dialog of the page.
         drop   = <integer>; // mobj for the object to drop if the actor is 
                             // killed.
+        link   = <integer>; // Page to jump to if all ifitem conditions are
+                            // satisified.
 
         voicenumber = <integer>; // Voice number for old format dialogs.
 
-        // jumps to the specified page if the chater has the specified amount 
-        // or mofre of item in their inventory.  This can be repeated up to
-        // three times.
+        // jumps to the specified page if the player has the specified amount 
+        // or more of item in their inventory.  This can be repeated as many
+        // times as the author wants, all conditions must be met for the
+        // jump to occur.
         ifitem
         {
             item   = <integer>; // mobj of item to check.
-            page   = <integer>; // page to jump to.
+            amount = <integer>; // amount required to be in inventory.
         }
 
         // Choices shall be automatically numbered.  (Up to 5)
@@ -39,8 +42,7 @@ conversation // Starts a dialog.
 
             // The amount of an item needed to successfully pick this option.
             // This can be repeated, but only the first will be shown (provided 
-            // diaplaycost is true).  First to evaluate to true determines 
-            // success.  (Up to 3)
+            // diaplaycost is true).  All costs must be satisfied for success.
             cost
             {
                 item   = <integer>; // Item that is required for this option.

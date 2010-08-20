@@ -381,6 +381,14 @@ bool ParsePage(Scanner &sc, Speech &speech, bool oldformat)
 					items++;
 				}
 			}
+			else if(sc.str.compare("link") == 0)
+			{
+				if(GetKey(sc, TK_IntConst))
+				{
+					speech.link = sc.number;
+					sc.MustGetToken(';');
+				}
+			}
 			else if(sc.str.compare("choice") == 0)
 			{
 				if(choices > 4)
@@ -558,22 +566,24 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 			out << "\t\tdialog = \"" << Scanner::Escape(speech.dialog) << "\";\n";
 		if(speech.dropID >= 0)
 			out << "\t\tdrop = " << speech.dropID << ";\n";
+		if(speech.link >= 0)
+			out << "\t\tlink = " << speech.link << ";\n";
 		int lastUsedCheck = 0;
 		for(int i = 0;i < 3;i++)
 		{
-			if(speech.checkID[i] >= 0)
+			if(speech.checkID[i] > 0)
 				lastUsedCheck = i+1;
 		}
 		for(int i = 0;i < lastUsedCheck;i++)
 		{
-			out << "\t\tifitem\n\t\t{\n\t\t\titem = " << speech.checkID[i] << ";\n\t\t\tpage = " << speech.link << ";\n\t\t}\n";
+			out << "\t\tifitem\n\t\t{\n\t\t\titem = " << speech.checkID[i] << ";\n\t\t}\n";
 		}
 		for(int i = 0;i < 5;i++)
 		{
 			if(speech.responses[i].response[0] != 0)
 			{
 				out << "\t\tchoice\n\t\t{\n\t\t\ttext = \"" << Scanner::Escape(speech.responses[i].response) << "\";\n";
-				bool displayCost = speech.responses[i].costAmount[0] >= 0;
+				bool displayCost = speech.responses[i].costAmount[0] > 0;
 				int lastUsedCost = 0;
 				for(int j = 0;j < 3;j++)
 				{
@@ -585,9 +595,9 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat)
 				{
 					out << "\t\t\tcost\n\t\t\t{\n\t\t\t\titem = " << speech.responses[i].costID[j] << ";\n\t\t\t\tamount = " << static_cast<int> (abs(static_cast<double> (speech.responses[i].costAmount[j]))) << ";\n\t\t\t}\n";
 				}
-				if(speech.responses[i].costID[0] != 0)
+				if(speech.responses[i].costID[0] > 0)
 					out << "\t\t\tdisplaycost = " << (displayCost ? "true" : "false") << ";\n";
-				if(speech.responses[i].yesMessage[0] != 0)
+				if(speech.responses[i].yesMessage[0] != 0 && strcmp(speech.responses[i].yesMessage, "_") != 0)
 					out << "\t\t\tyesmessage = \"" << Scanner::Escape(speech.responses[i].yesMessage) << "\";\n";
 				if(speech.responses[i].noMessage[0] != 0)
 					out << "\t\t\tnomessage = \"" << Scanner::Escape(speech.responses[i].noMessage) << "\";\n";
