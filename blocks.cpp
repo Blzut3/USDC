@@ -30,7 +30,7 @@
 #define READINT32(pointer) ((uint32_t((uint8_t)(*pointer))) | (uint32_t(uint8_t(*(pointer+1)))<<8) | (uint32_t(uint8_t(*(pointer+2)))<<16) | (uint32_t(uint8_t(*(pointer+3)))<<24))
 #define WRITEINT32(pointer, integer) *pointer = (uint8_t)(integer&0xFF);*(pointer+1) = (uint8_t)((integer>>8)&0xFF);*(pointer+2) = (uint8_t)((integer>>16)&0xFF);*(pointer+3) = (uint8_t)((integer>>24)&0xFF);
 
-Response::Response() : giveID(-1), link(0), log(0)
+Response::Response() : defined(false), giveID(-1), link(0), log(0)
 {
 	costID[0] = costID[1] = costID[2] = -1;
 	costAmount[0] = costAmount[1] = costAmount[2] = 0;
@@ -58,7 +58,8 @@ void Response::Read(const char* buffer)
 void Response::Save(std::ostream &out) const
 {
 	char outBuffer[228];
-	WRITEINT32(&outBuffer[0], giveID);
+	// Vanilla strife uses a giveID == 0 to determine the end of the responses list.
+	WRITEINT32(&outBuffer[0], defined ? giveID : 0);
 	WRITEINT32(&outBuffer[4], costID[0]);
 	WRITEINT32(&outBuffer[8], costID[1]);
 	WRITEINT32(&outBuffer[12], costID[2]);

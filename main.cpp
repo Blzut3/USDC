@@ -95,8 +95,8 @@ int main(int argc, char* argv[])
 {
 	if(argc <= 1)
 	{
-		cout << "Universal Strife Dialog Compiler                                    Version 1.4\n"
-		     << "Copyright 2010 Braden \"Blzut3\" Obrzut\n"
+		cout << "Universal Strife Dialog Compiler                                    Version 1.5\n"
+		     << "Copyright 2010-2012 Braden \"Blzut3\" Obrzut\n"
 		     << "_______________________________________________________________________________\n\n"
 		     << "Usage: usdc [options] infile [-o outfile]\n"
 		     << "    -c        Compile the input file. (DEFAULT)\n"

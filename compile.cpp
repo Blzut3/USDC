@@ -136,6 +136,8 @@ bool ParseCost(Scanner &sc, Response &response, int index)
 
 bool ParseChoice(Scanner &sc, Response &response)
 {
+	response.defined = true;
+
 	if(sc.CheckToken('{'))
 	{
 		unsigned int costs = 0;
@@ -236,7 +238,23 @@ bool ParseChoice(Scanner &sc, Response &response)
 		}
 
 		if(!displayCost)
-			response.costAmount[0] *= -1;
+		{
+			if(costs > 2 && response.costAmount[0] > 0)
+			{
+				Warning("%d:%d:Choice can't have displaycost off and use three cost blocks at the same time in vanilla strife.", sc.GetLine(), sc.GetLinePos());
+				response.costAmount[0] *= -1;
+			}
+			else
+			{
+				// Shift cost blocks one position and wipe out first block's data.
+				response.costAmount[2] = response.costAmount[1];
+				response.costAmount[1] = response.costAmount[0];
+				response.costAmount[0] = 0;
+				response.costID[2] = response.costID[1];
+				response.costID[1] = response.costID[0];
+				response.costID[0] = -1;
+			}
+		}
 		if(!closeDialog)
 			response.link *= -1;
 	}

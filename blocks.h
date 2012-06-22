@@ -34,6 +34,8 @@ class Response
 	public:
 		Response();
 
+		bool		defined;
+
 		int32_t		giveID;
 		int32_t		costID[3];
 		int32_t		costAmount[3];
