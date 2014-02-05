@@ -284,6 +284,15 @@ bool ParseIfItem(Scanner &sc, Speech &speech, int index)
 					sc.MustGetToken(';');
 				}
 			}
+			else if(sc.str.compare("amount") == 0)
+			{
+				if(GetKey(sc, TK_IntConst))
+				{
+					if(sc.number != 1)
+						Warning("%d:%d:Binary format does not support ifitem amounts other than 1.", sc.GetLine(), sc.GetLinePos());
+					sc.MustGetToken(';');
+				}
+			}
 			else if(sc.str.compare("page") == 0)
 			{
 				if(GetKey(sc, TK_IntConst))
