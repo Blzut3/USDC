@@ -30,6 +30,6 @@
 
 extern void Compile(const char* buffer, int size, std::ostream &out, bool oldformat);
 // Decompiling to old format just means preserve voiceNumber.
-extern void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat);
+extern void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, bool removeblanks);
 
 #endif /* __COMPILE_H__ */

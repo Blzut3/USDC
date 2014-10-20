@@ -27,12 +27,24 @@
 
 #include "blocks.h"
 
-#define READINT32(pointer) ((uint32_t((uint8_t)(*pointer))) | (uint32_t(uint8_t(*(pointer+1)))<<8) | (uint32_t(uint8_t(*(pointer+2)))<<16) | (uint32_t(uint8_t(*(pointer+3)))<<24))
-#define WRITEINT32(pointer, integer) *pointer = (uint8_t)(integer&0xFF);*(pointer+1) = (uint8_t)((integer>>8)&0xFF);*(pointer+2) = (uint8_t)((integer>>16)&0xFF);*(pointer+3) = (uint8_t)((integer>>24)&0xFF);
+inline static uint32_t READINT32(const char* pointer)
+{
+	return ((uint32_t(uint8_t(pointer[0]))) |
+		(uint32_t(uint8_t(pointer[1]))<<8) |
+		(uint32_t(uint8_t(pointer[2]))<<16) |
+		(uint32_t(uint8_t(pointer[3]))<<24));
+}
+inline static void WRITEINT32(char* pointer, uint32_t integer)
+{
+	pointer[0] = (uint8_t)(integer&0xFF);
+	pointer[1] = (uint8_t)((integer>>8)&0xFF);
+	pointer[2] = (uint8_t)((integer>>16)&0xFF);
+	pointer[3] = (uint8_t)((integer>>24)&0xFF);
+}
 
 Response::Response() : defined(false), giveID(-1), link(0), log(0)
 {
-	costID[0] = costID[1] = costID[2] = -1;
+	costID[0] = costID[1] = costID[2] = 0;
 	costAmount[0] = costAmount[1] = costAmount[2] = 0;
 	memset(response, 0, 32);
 	memset(yesMessage, 0, 80);
@@ -74,7 +86,7 @@ void Response::Save(std::ostream &out) const
 	out.write(outBuffer, 228);
 }
 
-Speech::Speech() : speakerID(0), dropID(-1), link(0), voiceNumber(0)
+Speech::Speech() : speakerID(0), dropID(0), link(0), voiceNumber(0)
 {
 	checkID[0] = checkID[1] = checkID[2] = 0;
 	memset(name, 0, 17);

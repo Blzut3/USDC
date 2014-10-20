@@ -1,10 +1,10 @@
 Universal Strife Dialog Compiler Readme
-Last updated for version 1.4
+Last updated for version 1.6
 
 This program compiles scripts in a format agreed upon by multiple parties known
 as Universal Strife Dialog Format.  Some USDF parameters are not supported due 
 to format limitations, but if provided they will be safely ignored by the 
-compiler (with just a warning printed).  Below is the outline from the USDF 1.2 
+compiler (with just a warning printed).  Below is the outline from the USDF 2.2
 spec adjusted for this program.
 
 conversation // Starts a dialog.
@@ -12,12 +12,12 @@ conversation // Starts a dialog.
     actor = <integer>; // mobj for this conversation's actor.  If previously 
                        // used, this will override the previous conversation.
 
-    page // Starts a new page.  Pages are automatically numbered starting at 0.
+    page // Starts a new page.  Pages are automatically numbered starting at 1.
     {
         name   = <string>;  // Name that goes in the upper left hand corner
         panel  = <string>;  // Name of lump to render as the background.
         voice  = <string>;  // Narration sound lump.
-        dialog = <string>;  // Dialog of the page.
+        dialog = <rstring>; // Dialog of the page.
         drop   = <integer>; // mobj for the object to drop if the actor is 
                             // killed.
         link   = <integer>; // Page to jump to if all ifitem conditions are
@@ -51,7 +51,7 @@ conversation // Starts a dialog.
 
             displaycost     = <bool>;    // Weather the cost should be
                                          // displayed with the option.
-                                         // Default: true
+                                         // Default: false
             yesmessage      = <string>;  // Text to add to console when choice
                                          // is accepted.
             nomessage       = <string>;  // Text to add to console when choice
