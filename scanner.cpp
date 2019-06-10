@@ -147,7 +147,7 @@ void Scanner::CheckForWhitespace()
 	}
 }
 
-bool Scanner::CheckToken(char token)
+bool Scanner::CheckToken(unsigned char token)
 {
 	if(needNext)
 	{
@@ -346,9 +346,9 @@ bool Scanner::GetNextToken(bool expandState)
 						end = scanPos;
 					break;
 				case TK_IntConst:
-					if(cur == '.' || (scanPos-1 != start && cur == 'e'))
+					if(cur == '.' || (scanPos-1 != unsigned(start) && cur == 'e'))
 						nextState.token = TK_FloatConst;
-					else if((cur == 'x' || cur == 'X') && scanPos-1 == start)
+					else if((cur == 'x' || cur == 'X') && scanPos-1 == unsigned(start))
 					{
 						integerBase = 16;
 						break;
@@ -464,7 +464,7 @@ void Scanner::IncrementLine()
 	lineStart = scanPos;
 }
 
-void Scanner::MustGetToken(char token)
+void Scanner::MustGetToken(unsigned char token)
 {
 	if(!CheckToken(token))
 	{

@@ -91,18 +91,16 @@ bool GetKey(Scanner &sc, char expectedToken)
 			sc.GetNextToken();
 		}
 		while(sc.token != ';');
-		return false;
 	}
 	else
 		IgnoreKey(sc);
+	return false;
 }
 
 bool ParseCost(Scanner &sc, Response &response, int index)
 {
 	if(sc.CheckToken('{'))
 	{
-		unsigned int costs = 0;
-
 		while(!sc.CheckToken('}'))
 		{
 			sc.MustGetToken(TK_Identifier);
@@ -273,9 +271,6 @@ bool ParseIfItem(Scanner &sc, Speech &speech, int index)
 {
 	if(sc.CheckToken('{'))
 	{
-		unsigned int items = 0;
-		unsigned int choices = 0;
-
 		while(!sc.CheckToken('}'))
 		{
 			sc.MustGetToken(TK_Identifier);
@@ -302,7 +297,7 @@ bool ParseIfItem(Scanner &sc, Speech &speech, int index)
 				{
 					if(index == 0)
 						speech.link = sc.number;
-					else if(sc.number != speech.link)
+					else if(signed(sc.number) != speech.link)
 						Warning("%d:%d:Ignoring differing ifitem jump.", sc.GetLine(), sc.GetLinePos());
 					sc.MustGetToken(';');
 				}
@@ -550,10 +545,10 @@ void Compile(const char* buffer, int size, std::ostream &out, bool oldformat)
 	}
 }
 
-void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, bool removeblanks)
+void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, bool removeblanks, bool keepcostitems)
 {
 	bool sourceIsOld = false;
-	if(size % 1488 == 0 && size % 1516 != 0)
+	if(size % 1488 == 0 && (size % 1516 != 0 || oldformat))
 	{
 		Warning("Decompiling teaser scripts will result in non-standard USDF.");
 		sourceIsOld = true;
@@ -574,7 +569,7 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, 
 	for(list<Speech>::iterator iter=script.begin();iter != script.end();iter++)
 	{
 		Speech &speech = *iter;
-		if(lastID != speech.speakerID)
+		if(unsigned(lastID) != speech.speakerID)
 		{
 			if(lastID != -1)
 				out << "}\n\n";
@@ -615,7 +610,7 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, 
 				out << "\t\tchoice\n\t\t{\n\t\t\ttext = \"" << Scanner::Escape(speech.responses[i].response) << "\";\n";
 				// Due to the way the costs work, if we are not displaying a
 				// cost the first cost block is eaten.
-				bool displayCost = speech.responses[i].costAmount[0] > 0;
+				bool displayCost = speech.responses[i].costAmount[0] > 0 || (keepcostitems && speech.responses[i].costID[0] > 0);
 				int lastUsedCost = 0;
 				for(int j = 0;j < 3;j++)
 				{

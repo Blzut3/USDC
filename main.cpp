@@ -95,19 +95,21 @@ int main(int argc, char* argv[])
 {
 	if(argc <= 1)
 	{
-		cout << "Universal Strife Dialog Compiler                                    Version 1.6\n"
-		     << "Copyright 2010-2014 Braden \"Blzut3\" Obrzut\n"
-		     << "_______________________________________________________________________________\n\n"
-		     << "Usage: usdc [options] infile [-o outfile]\n"
-		     << "    -c        Compile the input file. (DEFAULT)\n"
-		     << "    -t        Compile in old teaser format, not recommend.\n"
-		     << "    -d        Decompile the input file.\n"
-		     << "    -o        Output file (use \"-\" for stdout).\n"
-		     << "    -r        Remove blank yes messages like ZDoom (decompile).\n";
+		cout << "Universal Strife Dialog Compiler                                    Version 1.7\n"
+		        "Copyright 2010-2019 Braden \"Blzut3\" Obrzut\n"
+		        "_______________________________________________________________________________\n\n"
+		        "Usage: usdc [options] infile [-o outfile]\n"
+		        "    -c        Compile the input file. (DEFAULT)\n"
+		        "    -t        Compile in old teaser format, not recommend.\n"
+		        "    -d        Decompile the input file.\n"
+		        "    -o        Output file (use \"-\" for stdout).\n"
+		        "    -k        Keep cost item numbers even if zero (decompile).\n"
+		        "    -r        Remove blank yes messages like ZDoom (decompile).\n";
 	}
 	else
 	{
 		bool removeblanks = false;
+		bool keepcostitems = false;
 		Mode mode = MODE_COMPILE;
 		const char* outfile = NULL;
 		const char* infile = NULL;
@@ -132,6 +134,9 @@ int main(int argc, char* argv[])
 							i++;
 							outfile = argv[i];
 						}
+						break;
+					case 'k':
+						keepcostitems = true;
 						break;
 					case 'r':
 						removeblanks = true;
@@ -186,7 +191,7 @@ int main(int argc, char* argv[])
 				break;
 			case MODE_DECOMPILE:
 			case MODE_DECOMPILEOLD:
-				Decompile(buffer, size, *output, mode == MODE_DECOMPILEOLD, removeblanks);
+				Decompile(buffer, size, *output, mode == MODE_DECOMPILEOLD, removeblanks, keepcostitems);
 				break;
 		}
 

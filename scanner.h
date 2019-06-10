@@ -56,13 +56,13 @@ class Scanner
 		~Scanner();
 
 		void		CheckForWhitespace();
-		bool		CheckToken(char token);
+		bool		CheckToken(unsigned char token);
 		void		ExpandState();
 		int			GetLine() const { return tokenLine; }
 		int			GetLinePos() const { return tokenLinePosition; }
 		bool		GetNextString();
 		bool		GetNextToken(bool expandState=true);
-		void		MustGetToken(char token);
+		void		MustGetToken(unsigned char token);
 		bool		TokensLeft() const;
 		static void	SetErrorCallback(void (*cb)(const char*, ...)) { error = cb; }
 
@@ -76,7 +76,7 @@ class Scanner
 		unsigned int	number;
 		double			decimal;
 		bool			boolean;
-		char			token;
+		unsigned char	token;
 
 	protected:
 		void	IncrementLine();
@@ -88,7 +88,7 @@ class Scanner
 			unsigned int	number;
 			double			decimal;
 			bool			boolean;
-			char			token;
+			unsigned char	token;
 			unsigned int	tokenLine;
 			unsigned int	tokenLinePosition;
 		}				nextState;
