@@ -242,7 +242,7 @@ bool ParseChoice(Scanner &sc, Response &response)
 				Warning("%d:%d:Choice can't have displaycost off and use three cost blocks at the same time in vanilla strife.", sc.GetLine(), sc.GetLinePos());
 				response.costAmount[0] *= -1;
 			}
-			else
+			else if(response.costAmount[0] != 0)
 			{
 				// Shift cost blocks one position and wipe out first block's data.
 				response.costAmount[2] = response.costAmount[1];
@@ -610,7 +610,8 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, 
 				out << "\t\tchoice\n\t\t{\n\t\t\ttext = \"" << Scanner::Escape(speech.responses[i].response) << "\";\n";
 				// Due to the way the costs work, if we are not displaying a
 				// cost the first cost block is eaten.
-				bool displayCost = speech.responses[i].costAmount[0] > 0 || (keepcostitems && speech.responses[i].costID[0] > 0);
+				bool displayCost = speech.responses[i].costAmount[0] > 0;
+				bool writeFirstCost = displayCost || (keepcostitems && speech.responses[i].costID[0] > 0);
 				int lastUsedCost = 0;
 				for(int j = 0;j < 3;j++)
 				{
@@ -618,7 +619,7 @@ void Decompile(const char* buffer, int size, std::ostream &out, bool oldformat, 
 					if(speech.responses[i].costID[j] > 0)
 						lastUsedCost = j+1;
 				}
-				for(int j = displayCost ? 0 : 1;j < lastUsedCost;j++)
+				for(int j = writeFirstCost ? 0 : 1;j < lastUsedCost;j++)
 				{
 					out << "\t\t\tcost\n\t\t\t{\n\t\t\t\titem = " << speech.responses[i].costID[j] << ";\n\t\t\t\tamount = " << static_cast<int> (abs(static_cast<double> (speech.responses[i].costAmount[j]))) << ";\n\t\t\t}\n";
 				}
