@@ -9,7 +9,7 @@ Synopsis
 Description
 -----------
 
-:program:`usdc` is a best effort compiler for Universal Strife Dialog Format
+**usdc** is a best effort compiler for Universal Strife Dialog Format
 scripts. The output of the compiler are binary lumps which can be used by the
 vanilla Stife game engine.
 
@@ -55,9 +55,7 @@ This program compiles scripts in a format agreed upon by multiple parties known
 as Universal Strife Dialog Format.  Some USDF parameters are not supported due 
 to format limitations, but if provided they will be safely ignored by the 
 compiler (with just a warning printed).  Below is the outline from the USDF 2.2
-spec adjusted for this program.
-
-.. code-block:: none
+spec adjusted for this program. ::
 
 	conversation // Starts a dialog.
 	{
